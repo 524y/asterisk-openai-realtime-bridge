@@ -1,0 +1,42 @@
+# バイナリファイル
+asterisk-openai-realtime-bridge
+*.exe
+*.out
+
+# デバッグ情報
+debug
+*.debug
+*.test
+
+# 設定ファイル
+config.yaml
+config.json
+*.env
+
+# ログファイル
+*.log
+logs/
+
+# テンポラリファイル
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*#
+
+# IDE/エディタ固有ファイル
+.vscode/
+.idea/
+*.sublime-*
+
+# macOS
+.DS_Store
+
+# 依存関係キャッシュ
+go.work
+go.work.sum
+
+# システムファイル
+Thumbs.db
+ehthumbs.db

@@ -125,13 +125,13 @@ func (c *OpenAIClient) configureSession() error {
 			"input_audio_format":    "g711_ulaw",
 			"output_audio_format":   "g711_ulaw",
 			"input_audio_transcription": map[string]interface{}{
-				"model": "whisper-1",
+				"model": "gpt-4o-mini-transcribe",
 			},
 			"turn_detection": map[string]interface{}{
 				"type":      "server_vad",
 				"threshold": 0.5,
 				"prefix_padding_ms": 300,
-				"silence_duration_ms": 200,
+				"silence_duration_ms": 500,
 			},
 		},
 	}

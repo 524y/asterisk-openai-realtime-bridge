@@ -16,7 +16,7 @@ import (
 
 // OpenAI Realtime API 設定
 const (
-	OpenAIModel        = "gpt-4o-mini-realtime-preview-2024-12-17"
+	OpenAIModel        = "gpt-realtime"
 	OpenAIVoice        = "alloy"
 	OpenAIWebSocketURL = "wss://api.openai.com/v1/realtime"
 	OpenAISystemPrompt = "あなたは親切なAIアシスタントです。簡潔で丁寧な言葉で応答してください。"
@@ -61,7 +61,6 @@ func (c *OpenAIClient) Connect() error {
 	// WebSocket 接続ヘッダーを設定
 	headers := http.Header{}
 	headers.Set("Authorization", "Bearer "+apiKey)
-	headers.Set("OpenAI-Beta", "realtime=v1")
 	
 	// WebSocket 接続を確立
 	c.conn, _, err = websocket.DefaultDialer.Dial(u.String(), headers)
@@ -119,20 +118,24 @@ func (c *OpenAIClient) configureSession() error {
 	sessionConfig := map[string]interface{}{
 		"type": "session.update",
 		"session": map[string]interface{}{
-			"modalities":            []string{"text", "audio"},
-			"instructions":          OpenAISystemPrompt,
-			"voice":                 OpenAIVoice,
-			"input_audio_format":    "g711_ulaw",
-			"output_audio_format":   "g711_ulaw",
-			"input_audio_transcription": map[string]interface{}{
-				"model": "gpt-4o-mini-transcribe",
+			"type": "realtime",
+			"audio": map[string]interface{}{
+				"input": map[string]interface{}{
+					"format": map[string]interface{}{
+						"type": "audio/pcmu",
+					},
+					"transcription": map[string]interface{}{
+						"model": "gpt-4o-mini-transcribe",
+					},
+				},
+				"output": map[string]interface{}{
+					"format": map[string]interface{}{
+						"type": "audio/pcmu",
+					},
+					"voice":  OpenAIVoice,
+				},
 			},
-			"turn_detection": map[string]interface{}{
-				"type":      "server_vad",
-				"threshold": 0.5,
-				"prefix_padding_ms": 300,
-				"silence_duration_ms": 500,
-			},
+			"instructions": OpenAISystemPrompt,
 		},
 	}
 	
@@ -221,7 +224,7 @@ func (c *OpenAIClient) handleMessage(message map[string]interface{}) {
 	case "session.updated":
 		log.Printf("OpenAI session updated")
 		
-	case "response.audio.delta":
+	case "response.output_audio.delta":
 		// 音声データを受信
 		if audioB64, ok := message["delta"].(string); ok {
 			c.handleAudioDelta(audioB64)
@@ -233,22 +236,36 @@ func (c *OpenAIClient) handleMessage(message map[string]interface{}) {
 			log.Printf("User: %s", transcript)
 		}
 		
-	case "response.audio_transcript.done":
+	case "response.output_audio_transcript.done":
 		// AI 音声転写を受信
 		if transcript, ok := message["transcript"].(string); ok && transcript != "" {
 			log.Printf("AI: %s", transcript)
 		}
 		
-	case "error":
-		if errorData, ok := message["error"].(map[string]interface{}); ok {
-			if errorBytes, err := json.Marshal(errorData); err == nil {
-				log.Printf("OpenAI API error: %s", string(errorBytes))
-			}
-		}
+	case
+		"input_audio_buffer.speech_started",
+		"input_audio_buffer.speech_stopped",
+		"input_audio_buffer.committed",
+		"conversation.item.added",
+		"conversation.item.done",
+		"response.created",
+		"response.output_item.added",
+		"response.content_part.added",
+		"response.output_audio.done",
+		"response.content_part.done",
+		"response.output_item.done",
+		"response.done",
+		"rate_limits.updated":
+		log.Printf("%s", msgType)
+		
+	case "conversation.item.input_audio_transcription.delta":
+	case "response.output_audio_transcript.delta":
 		
 	default:
-		// その他のメッセージはデバッグレベルでログ出力
-		log.Printf("Received OpenAI message type: %s", msgType)
+		// その他のメッセージはデバッグ用にログ出力
+		if msg, err := json.Marshal(message); err == nil {
+			log.Printf("Received OpenAI message type: %s: %s", msgType, string(msg))
+		}
 	}
 }
 

@@ -1,10 +1,10 @@
 # Asterisk OpenAI Realtime Bridge
 
-Asterisk の AudioSocket プロトコルと OpenAI Realtime API を接続するシンプルな PoC 用ブリッジです。
+Asterisk の AudioSocket プロトコルと OpenAI Realtime API を接続するシンプルなブリッジです。
 
 ## 概要
 
-このプログラムは、Asterisk から受信した音声を OpenAI Realtime API に送信し、AI からの応答音声を Asterisk に返す PoC 用のリアルタイム音声ブリッジです。
+このプログラムは、Asterisk から受信した音声を OpenAI Realtime API に送信し、AI からの応答音声を Asterisk に返すリアルタイム音声ブリッジです。
 
 ## システム要件
 
@@ -55,7 +55,7 @@ same  => n,Hangup()
 - **AudioSocket ポート**: 9092
 - **音声フレームサイズ**: 320 バイト（20ms）
 - **音声バッファサイズ**: 160000 バイト（10s）
-- **OpenAI モデル**: gpt-4o-mini-realtime-preview-2024-12-17
+- **OpenAI モデル**: gpt-realtime
 - **AI 音声**: alloy
 - **システムプロンプト**: あなたは親切なAIアシスタントです。簡潔で丁寧な言葉で応答してください。
 
@@ -88,7 +88,7 @@ same  => n,Hangup()
 
 ## 免責事項
 
-このソフトウェアは PoC として提供されており、作者は使用によって生じた損害について責任を負いません。
+作者はこのソフトウェアの使用によって生じた損害について責任を負いません。
 
 ## ライセンス
 

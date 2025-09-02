@@ -16,7 +16,7 @@ import (
 // 設定定数
 const (
 	AudioSocketPort = "9092"
-	AudioSocketHost = "0.0.0.0"
+	AudioSocketHost = "127.0.0.1"
 	AudioFrameSize  = 320 // 20ms at 8kHz, 16-bit mono
 	BufferSize      = 160000 // 10s buffer
 )
